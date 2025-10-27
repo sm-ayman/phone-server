@@ -2,6 +2,9 @@ const express = require("express");
 const phones = require("./phones.json");
 const app = express();
 const port = 5000;
+const cors = require("cors");
+
+app.use(cors());
 
 app.get("/", (req, res) => {
   res.send("My Phone Server Is Running...");
@@ -19,8 +22,13 @@ app.get("/phones/:id", (req, res) => {
   const id = parseInt(req.params.id);
   console.log("I need data for id", id);
 
-  const phone = phones.find((p) => p.id === id || {});
-  res.send(phone);
+  const phone = phones.find((p) => p.id === id); // ✅ FIXED
+
+  if (phone) {
+    res.send(phone);
+  } else {
+    res.status(404).send({ message: "Phone not found" });
+  }
 });
 
 app.listen(port, () => {
